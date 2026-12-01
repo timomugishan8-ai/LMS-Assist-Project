@@ -1,0 +1,2 @@
+scenario,messages_per_month,avg_input_tokens,avg_output_tokens,input_usd_per_million,output_usd_per_million,monthly_input_tokens,monthly_output_tokens,estimated_monthly_cost_usd,notes
+measured_average,3000,,,,,,, ,Enter measured usage and official published model price; do not report until populated
