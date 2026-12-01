@@ -7,49 +7,49 @@
 
 ## Executive recommendation
 
-Retain prompt engineering + retrieval-augmented generation (RAG) as the primary policy-control approach. First apply low-risk efficiency measures: route simple requests to a smaller model, cache stable instructions and repeated policy retrievals where supported, trim conversation history, and cap output tokens. Do not fine-tune on the policy manual as a substitute for retrieval.
+Retain prompt engineering, retrieval-augmented generation (RAG) and deterministic tools as the primary design. Pilot prompt caching, concise retrieval, output limits and risk-based model routing. Do not fine-tune the policy manual into model weights: the manual is the authoritative, changing source and should remain retrievable and auditable.
 
-## 1. Cost and latency estimate
+## 1. Cost and latency
 
-The Task 5 notebook configures **gpt-5.4-mini**. API prices change; use the official pricing page and record the date checked at submission. The repository does not yet contain measured token-usage records from a representative set of actual Task 5 conversations. Therefore an empirical average and single monthly cost figure cannot honestly be reported yet.
+Task 5 uses **gpt-5.4-mini**. OpenAI's official model page lists standard API rates of **$0.75 per million input tokens**, **$4.50 per million output tokens**, and **$0.075 per million cached input tokens**. Rates checked **1 December 2026**: https://developers.openai.com/api/docs/models/gpt-5.4-mini
 
-For 3,000 conversations/month, let I be average input tokens per conversation, O average output tokens, Pi input price per million tokens and Po output price per million tokens.
+The repository does not yet contain API usage records for a representative sample of LMS Assist conversations. It would be misleading to label a guessed token count as measured. The cost worksheet therefore separates a clearly labelled planning scenario from the measured result that must be populated after running the agent. The Task 6 runner records actual input/output usage where the SDK exposes it.
 
-- Monthly input tokens = 3,000 × I
-- Monthly output tokens = 3,000 × O
-- Monthly cost (USD) = (3,000I / 1,000,000 × Pi) + (3,000O / 1,000,000 × Po)
+For 3,000 conversations/month:
 
-Measure usage fields from at least 30–50 representative conversations, including system instructions, retrieved clauses, member message, history and model output. Insert the measured mean and official rates into the cost worksheet before submitting. Do not count cached tokens as ordinary input if the provider bills them differently.
+Monthly cost (USD) = (3,000 × average input tokens ÷ 1,000,000 × $0.75) + (3,000 × average output tokens ÷ 1,000,000 × $4.50).
 
-### Optimisations (planning estimates, not measured savings)
+**Illustrative planning scenario only:** at 1,000 input and 300 output tokens per conversation, monthly usage is 3,000,000 input and 900,000 output tokens, costing **$6.30/month** before tools, retries, taxes or any other fees. Replace these assumptions with the measured average from at least 30–50 representative runs before treating the result as an estimate of actual LMS spend.
 
-| Optimisation | Implementation | Illustrative saving assumption |
+### Optimisations to pilot
+
+| Optimisation | Expected effect | Planning estimate (not measured) |
 |---|---|---:|
-| Prompt/policy caching | Cache eligible stable prefixes and repeated public policy retrievals; never share member-specific account cache across users | 20–50% of eligible repeated-prefix input cost |
-| Trim history and retrieved context | Keep concise summaries and retrieve only relevant clauses using relevance thresholds | 15–30% fewer input tokens |
-| Model routing | Use a smaller model for greetings, simple membership FAQs and triage; route loans, accounts, complaints and uncertainty to primary model/human | 20–40% overall spend if 50–70% qualify |
-| Output limits | Use concise templates and task-appropriate output budgets | 10–25% fewer output tokens |
+| Prompt caching | Reuse the stable system prompt/tool prefix; keep member-specific data out of shared application caches. OpenAI caching is automatic for eligible repeated prefixes. | Up to 90% lower price on cached input tokens; only the cached portion benefits |
+| Trim history and retrieval | Retrieve only relevant clauses; remove redundant history and use compact summaries. | 15–30% fewer input tokens |
+| Risk-based model routing | Route greetings/simple FAQs to a smaller model; keep account, loan calculations, complaints and uncertain cases on the primary model or human path. | 20–40% overall spend reduction if 50–70% of traffic qualifies |
+| Output limits | Use concise response formats and appropriate output budgets. | 10–25% fewer output tokens |
 
-These estimates overlap and must not be added as guaranteed savings. Pilot each change independently and measure cost per resolved conversation, p50/p95 latency, escalation rate and safety errors. Safety and accuracy are release gates.
+These figures are hypotheses, not guaranteed or additive savings. Measure cost per resolved conversation, p50/p95 latency, escalation rate and safety errors in a controlled pilot. Accuracy, privacy and safe escalation are release gates.
 
 ## 2. To fine-tune or not?
 
-| Approach | Benefits | Limitations |
-|---|---|---|
-| Prompt engineering + RAG | Policy remains external, inspectable and updateable; citations can trace answers to current clauses | Retrieval can miss clauses; prompts consume tokens; requires thresholds and evaluation |
-| Supervised fine-tuning (SFT) | Can improve consistent triage, response format, language style and escalation patterns | Needs many reviewed examples; policy changes can make learned behaviour stale; risks memorising sensitive data |
-| LoRA / parameter-efficient fine-tuning | Lower compute/storage than updating all model weights; adapts narrow behaviours | Still requires curated data and evaluation; does not create a live authoritative policy source |
+| Approach | Suitability for LMS |
+|---|---|
+| Prompt engineering + RAG | Best fit for policy facts: clauses remain external, inspectable and updateable. Retrieval can still miss relevant clauses, so test retrieval and use clause citations. |
+| Supervised fine-tuning (SFT) | May improve consistent triage, response format, language style and tool-selection behaviour. It is not a reliable store for changing rates and limits. |
+| LoRA / parameter-efficient fine-tuning | Adapts selected model parameters with less compute/storage than full fine-tuning, but still needs curated examples, validation and governance. |
 
-For a feasibility pilot, target at least 500–1,000 carefully reviewed examples across six triage categories, English and Luganda-English, paraphrases, safe refusals, ambiguous cases and tool decisions. This is a proposed starting dataset, not a universal minimum. Production use likely requires several thousand diverse examples, independent annotation review and held-out tests. Remove or irreversibly anonymise personal data; never train on PINs or passwords.
+Policies and fees may change; a policy update should be made in the knowledge base and re-indexed, not embedded in model weights. A feasibility dataset should start with **500–1,000 reviewed examples** across the six triage categories, English, Luganda-English, paraphrases, ambiguous cases, safe refusals and tool decisions. This is a proposed starting point, not a universal minimum; production would require several thousand diverse examples, independent annotation checks and held-out evaluation. Exclude PINs, passwords and unnecessary personal data.
 
-LMS policies, rates and fees can change. RAG is better suited because authorised staff can update a clause and re-index it without retraining. Fine-tuning has data preparation, annotation, training, evaluation and repeat costs. LoRA reduces compute but not the data and governance work. Fine-tuning does not guarantee hallucinations stop: the model can still produce unsupported rates. Keep authoritative values in retrieved policy and use deterministic tools for arithmetic.
+Fine-tuning requires data preparation, annotation, training, evaluation and repeat work when policies change. LoRA reduces compute but not data-governance costs. Fine-tuning does **not** stop hallucinated interest rates: models can still generate unsupported values. Keep policy values in RAG and calculations in deterministic tools. Monitor for catastrophic forgetting with held-out tests of previously reliable tasks after every update.
 
-**Recommendation:** retain prompt engineering + RAG + deterministic tools. Consider SFT/LoRA only if evaluation identifies persistent style, classification or routing errors that prompts and examples cannot economically fix. Never use fine-tuning as the authoritative policy store.
+**Recommendation:** retain prompt engineering + RAG + deterministic tools. Consider SFT/LoRA only if evaluation reveals persistent style, classification or routing errors that prompts and examples cannot economically fix. Never use fine-tuning as the authoritative policy source.
 
-## 3. Alignment: RLHF in plain language
+## 3. Alignment: RLHF
 
-A typical RLHF pipeline begins with supervised fine-tuning (SFT) on examples of desirable responses. Human preference comparisons are then used to train a reward model that estimates which responses people prefer. An optimisation method such as Proximal Policy Optimization (PPO) can update the model to favour responses that score well under that reward signal while remaining close to the supervised model. This contributes to helpful, honest and harmless behaviour, but does not make the model aware of LMS policy or guarantee compliance.
+In the general RLHF teaching pipeline, supervised fine-tuning (SFT) first teaches the model from examples of desirable responses. Human preference comparisons train a reward model to estimate which responses people prefer. An optimisation method such as Proximal Policy Optimisation (PPO) then updates the model to favour responses with higher reward while constraining how far it moves from the supervised model. This can encourage helpful, honest and harmless behaviour, but it does not give a model knowledge of LMS policy or guarantee compliance. This is a general explanation of SFT → reward model → PPO, not a claim that every training detail of the hosted model is public.
 
-We still enforce **account-holder verification before disclosure**, prompt-injection resistance, policy-clause citations and human escalation through LMS-specific prompts and tools.
+One LMS-specific behaviour still enforced by our own prompt and tools is **never disclosing an account balance until both the member number and registered phone's last four digits are verified** (A8.1–A8.3).
 
-*This describes the general SFT → reward model → PPO teaching sequence. It is not a claim that every training stage or exact algorithm used for the hosted model has been publicly disclosed.*
+*Prepared for the fictional LMS prototype. Cost scenario values are illustrative until actual usage is measured.*
