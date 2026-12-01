@@ -39,10 +39,15 @@ async def main(prompt_version: str) -> None:
                     "output_tokens": getattr(item, "output_tokens", None),
                     "total_tokens": getattr(item, "total_tokens", None),
                 })
+        tool_types = [
+            str(getattr(item, "type", ""))
+            for item in (getattr(run, "new_items", []) or [])
+            if "tool" in str(getattr(item, "type", "")).lower()
+        ]
         results.append({
             "case_id": case["case_id"],
             "assistant_response": str(run.final_output),
-            "tool_evidence": "",
+            "tool_evidence": ";".join(tool_types),
             "prompt_version": prompt_version,
             "usage_json": json.dumps(usage),
         })
