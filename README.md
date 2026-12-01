@@ -46,12 +46,10 @@ python -m src.run_evaluation --prompt v2 --output results/task6_responses_v2.csv
 python -m src.run_evaluation --prompt v3 --output results/task6_responses_v3.csv
 ```
 
-Each run saves actual assistant responses to results/task6_responses.csv. Preserve a copy of each version's output before the next run (for example, task6_responses_v1.csv, task6_responses_v2.csv and task6_responses_v3.csv). Copy the manual-score template to results/task6_manual_scores.csv and enter human scores using docs/task6_rubric_and_refinement_log.md.
-
-Run the judge and comparison:
+Each run saves responses to the output path specified. The commands above preserve each prompt version separately. Complete results/task6_refinement_scores_template.csv for before/after manual scoring. For human-versus-judge comparison, copy results/task6_manual_scores_template.csv to results/task6_manual_scores.csv, score at least 10 cases, and run the judge on the v3 responses:
 
 ```bash
-python -m src.task6_evaluation --judge
+python -m src.task6_evaluation --judge --responses results/task6_responses_v3.csv
 python -m src.task6_evaluation --compare
 ```
 
