@@ -54,15 +54,15 @@ def validate_scores(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def run_judge() -> list[dict[str, Any]]:
+def run_judge(response_path: Path = RESPONSES) -> list[dict[str, Any]]:
     load_dotenv(ROOT / ".env")
     if not os.getenv("OPENAI_API_KEY"):
         raise EnvironmentError("OPENAI_API_KEY is missing. Add it to the local root .env; never commit .env.")
     client = OpenAI()
     cases = {row["case_id"]: row for row in read_csv(DATA)}
-    if not RESPONSES.exists():
-        raise FileNotFoundError(f"Create {RESPONSES.name} from the response template before judging.")
-    responses = read_csv(RESPONSES)
+    if not response_path.exists():
+        raise FileNotFoundError(f"Response file not found: {response_path}")
+    responses = read_csv(response_path)
     prompt_template = JUDGE_PROMPT.read_text(encoding="utf-8")
     judged: list[dict[str, Any]] = []
 
@@ -154,9 +154,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--judge", action="store_true", help="Run the LLM-as-a-judge on saved LMS Assist responses.")
     parser.add_argument("--compare", action="store_true", help="Compare manual and judge scores.")
+    parser.add_argument("--responses", default=str(RESPONSES),
+                        help="CSV of actual assistant responses to judge")
     args = parser.parse_args()
     if args.judge:
-        rows = run_judge()
+        rows = run_judge(Path(args.responses))
         print(f"Saved {len(rows)} judge assessments to {JUDGE_OUT.relative_to(ROOT)}")
     if args.compare:
         rows = compare_scores()
