@@ -13,13 +13,13 @@ Retain prompt engineering, retrieval-augmented generation (RAG) and deterministi
 
 Task 5 uses **gpt-5.4-mini**. OpenAI's official model page lists standard API rates of **$0.75 per million input tokens**, **$4.50 per million output tokens**, and **$0.075 per million cached input tokens**. Rates checked **1 December 2026**: https://developers.openai.com/api/docs/models/gpt-5.4-mini
 
-The repository does not yet contain API usage records or request-duration traces for a representative sample of LMS Assist conversations. It would be misleading to label a guessed token count or latency as measured. The cost worksheet therefore separates a clearly labelled planning scenario from the measured result that must be populated after running the agent. The Task 6 runner records input/output usage where the SDK exposes it; record request start/end times in the live pilot to calculate p50 and p95 latency. No empirical latency figure is claimed in this memo.
+The repository now contains token-usage records from 15 evaluation cases for each of prompt versions v1, v2 and v3. These are measured evaluation-run tokens, not a representative sample of live member conversations, and no request-duration traces are available; therefore this is an evaluation-set cost observation, not a production forecast. For v3, the 15 cases used 57,054 input tokens and 1,919 output tokens across 25 model calls, averaging 3,803.6 input and 127.9 output tokens per case. At the published standard rates, this corresponds to approximately $0.0514 for the 15-case v3 run, or $0.00343 per evaluation case. A simple 3,000-conversation projection at that same average would be approximately $10.29/month, but must be treated as a preliminary projection because the evaluation set is not a representative workload and cached-token billing, tool costs, retries and traffic mix may differ. Record request start/end times in a live pilot to calculate p50 and p95 latency; no empirical latency figure is claimed here.
 
 For 3,000 conversations/month:
 
 Monthly cost (USD) = (3,000 × average input tokens ÷ 1,000,000 × $0.75) + (3,000 × average output tokens ÷ 1,000,000 × $4.50).
 
-**Illustrative planning scenario only:** at 1,000 input and 300 output tokens per conversation, monthly usage is 3,000,000 input and 900,000 output tokens, costing **$6.30/month** before tools, retries, taxes or any other fees. Replace these assumptions with the measured average from at least 30–50 representative runs before treating the result as an estimate of actual LMS spend.
+**Separate planning scenario:** at 1,000 input and 300 output tokens per conversation, 3,000 conversations cost **$6.30/month** before tools, retries, taxes or other fees. The current v3 evaluation-set observation projects to approximately **$10.29/month** at 3,000 conversations, but this is not yet a reliable production estimate. Collect at least 30–50 representative member conversations, report mean and median token usage by request type, and account for cached input tokens before setting an operating budget.
 
 ### Optimisations to pilot
 
