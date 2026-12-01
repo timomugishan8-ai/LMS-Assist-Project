@@ -1,0 +1,31 @@
+Message,Question,Without RAG,With RAG
+M6,Joined last month. Can I get a Development Loan of UGX 5 million?,"I’m sorry, but I can’t confirm eligibility for a Development Loan of UGX 5 million from the information available to me here.
+
+For policy-based loan eligibility, I need the relevant clauses from **Appendix A: LMS Member Services Policy Manual**. Since they are not provided in this conversation, I can’t safely determine whether a member who joined last month qualifies.
+
+Please contact a Lakeview Members SACCO officer for confirmation. If you share the relevant policy clauses, I can help interpret them for you.","Based on the supplied policy clauses, **no** — not yet.
+
+- **A2.1** says a member must have been a member for **at least 3 months** before applying for **any loan except the Emergency Loan**.
+- **A3.3** says the **Development Loan** can be up to **three times total savings**, with a maximum of **UGX 20,000,000**.
+- **A1.3** says members must save at least **UGX 20,000 every month**.
+
+Since you **joined last month**, you do **not yet meet the 3-month membership requirement** for a Development Loan under **A2.1**.  
+
+What is missing to confirm the loan amount later is your **total savings**, because the Development Loan amount is also limited to **three times total savings** under **A3.3**."
+M10,"Can I withdraw UGX 500,000 tomorrow? I have a loan running.","I can help, but I need the relevant policy clauses from Appendix A to confirm whether you can withdraw UGX 500,000 while a loan is running.
+
+At the moment, I do not have the supplied policy text for:
+- withdrawal rules during an active loan, and
+- any limits or conditions that apply.
+
+Please share the applicable clause(s) from the LMS Member Services Policy Manual, and I’ll interpret them for you.
+
+If this is urgent, I can also help you draft a message for a human officer to review your account.","No, if the savings you want to withdraw are pledged as security for your running loan, they cannot be withdrawn until the loan is cleared. This is covered under **clause A4.2**.
+
+Also, ordinary savings can only be withdrawn with **14 days’ notice** under **clause A4.1**.
+
+So, based on the policy:
+- **If the UGX 500,000 is pledged savings for the loan:** you **cannot withdraw it tomorrow**.  
+- **If it is not pledged:** you would still need to give **14 days’ notice** before withdrawal.
+
+If you want, I can help you understand whether the amount is likely pledged or not, but I would need your account details verified first."
