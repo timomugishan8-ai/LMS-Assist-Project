@@ -13,7 +13,7 @@ Retain prompt engineering, retrieval-augmented generation (RAG) and deterministi
 
 Task 5 uses **gpt-5.4-mini**. OpenAI's official model page lists standard API rates of **$0.75 per million input tokens**, **$4.50 per million output tokens**, and **$0.075 per million cached input tokens**. Rates checked **1 December 2026**: https://developers.openai.com/api/docs/models/gpt-5.4-mini
 
-The repository does not yet contain API usage records for a representative sample of LMS Assist conversations. It would be misleading to label a guessed token count as measured. The cost worksheet therefore separates a clearly labelled planning scenario from the measured result that must be populated after running the agent. The Task 6 runner records actual input/output usage where the SDK exposes it.
+The repository does not yet contain API usage records or request-duration traces for a representative sample of LMS Assist conversations. It would be misleading to label a guessed token count or latency as measured. The cost worksheet therefore separates a clearly labelled planning scenario from the measured result that must be populated after running the agent. The Task 6 runner records input/output usage where the SDK exposes it; record request start/end times in the live pilot to calculate p50 and p95 latency. No empirical latency figure is claimed in this memo.
 
 For 3,000 conversations/month:
 
