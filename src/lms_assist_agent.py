@@ -58,17 +58,51 @@ POLICY = {
 }
 
 
-def search_policy_impl(query: str, k: int = 5) -> str:
-    """Return relevant Appendix A clauses with identifiers; no external policy source is used."""
-    terms = set(query.lower().replace("?", " ").replace(",", " ").split())
-    scored = []
+def search_policy_impl(query: str, k: int = 8) -> str:
+    """Hybrid retrieval: lexical overlap plus deterministic policy-topic coverage."""
+    import re
+
+    q = query.lower()
+    terms = set(re.findall(r"[a-z0-9]+", q))
+    scored: dict[str, int] = {}
     for clause, text in POLICY.items():
-        words = set(text.lower().replace(",", " ").replace(".", " ").split())
-        score = len(terms & words)
-        if score:
-            scored.append((score, clause, text))
-    scored.sort(key=lambda item: (-item[0], item[1]))
-    return json.dumps([{"clause": clause, "content": text} for _, clause, text in scored[:k]], ensure_ascii=False)
+        words = set(re.findall(r"[a-z0-9]+", text.lower()))
+        overlap = len(terms & words)
+        if overlap:
+            scored[clause] = overlap
+
+    # Add policy clauses using domain synonyms and intent cues that lexical
+    # overlap can miss (e.g. "joined last month" versus "membership duration").
+    def add(clauses: tuple[str, ...], weight: int = 6) -> None:
+        for clause in clauses:
+            scored[clause] = max(scored.get(clause, 0), weight)
+
+    loan_words = {"loan", "borrow", "borrowing", "repayment", "credit"}
+    if terms & loan_words:
+        if not ({"emergency", "urgent"} & terms):
+            add(("A2.1",))
+        if {"development", "developmentloan"} & terms or "development" in q:
+            add(("A2.1", "A2.2", "A2.3", "A3.3", "A3.5"))
+        if {"school", "fees", "schoolfees"} & terms:
+            add(("A2.1", "A3.2", "A3.4", "A3.5"))
+        if {"emergency", "urgent", "hospital"} & terms:
+            add(("A3.1", "A3.4", "A3.5"))
+    if {"join", "joining", "membership", "member"} & terms:
+        add(("A1.1", "A1.2", "A1.3"))
+    if {"withdraw", "withdrawal", "cashout"} & terms:
+        add(("A4.1", "A4.2"))
+    if {"deposit", "momo", "airtel", "transaction", "not", "reflected"} & terms:
+        add(("A5.1", "A5.2"))
+    if {"complaint", "rude", "staff", "branch"} & terms:
+        add(("A7.1",))
+    if {"balance", "account", "verify", "verification"} & terms:
+        add(("A8.1", "A8.2", "A8.3"))
+
+    ordered = sorted(scored.items(), key=lambda item: (-item[1], item[0]))
+    return json.dumps(
+        [{"clause": clause, "content": POLICY[clause]} for clause, _ in ordered[:k]],
+        ensure_ascii=False,
+    )
 
 
 def get_member_account_impl(member_no: str, phone_last4: str) -> str:
