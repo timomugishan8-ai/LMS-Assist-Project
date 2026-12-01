@@ -186,8 +186,9 @@ def create_agent(prompt_version: str = "v3") -> Agent:
     }
     path = prompt_files[prompt_version]
     base = (ROOT / "prompts" / "system_prompt_v1.txt").read_text(encoding="utf-8")
-    refinement = "" if prompt_version == "v1" else path.read_text(encoding="utf-8")
-    instructions = base + "\n\n" + refinement
+    grounding = (ROOT / "prompts" / "system_prompt_v2_grounding.txt").read_text(encoding="utf-8") if prompt_version in {"v2", "v3"} else ""
+    privacy = (ROOT / "prompts" / "system_prompt_v3_privacy.txt").read_text(encoding="utf-8") if prompt_version == "v3" else ""
+    instructions = "\n\n".join(part for part in (base, grounding, privacy) if part)
     return Agent(
         name="LMS Assist", instructions=instructions, model=MODEL,
         tools=[search_policy, get_member_account, compute_loan, escalate_to_human],
