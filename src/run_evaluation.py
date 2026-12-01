@@ -22,7 +22,7 @@ CASES = ROOT / "data" / "task6_evaluation_cases.csv"
 OUTPUT = ROOT / "results" / "task6_responses.csv"
 
 
-async def main(prompt_version: str) -> None:
+async def main(prompt_version: str, output_path: Path) -> None:
     with CASES.open(newline="", encoding="utf-8") as handle:
         cases = list(csv.DictReader(handle))
     agent = create_agent(prompt_version)
@@ -52,18 +52,23 @@ async def main(prompt_version: str) -> None:
             "usage_json": json.dumps(usage),
         })
         print(f"Completed {case['case_id']}")
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT.open("w", newline="", encoding="utf-8") as handle:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=[
             "case_id", "assistant_response", "tool_evidence", "prompt_version", "usage_json"
         ])
         writer.writeheader()
         writer.writerows(results)
-    print(f"Saved {len(results)} actual responses to {OUTPUT.relative_to(ROOT)}")
+    print(f"Saved {len(results)} actual responses to {output_path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--prompt", choices=["v1", "v2", "v3"], default="v3")
+    parser.add_argument("--output", default="results/task6_responses.csv",
+                        help="Output CSV path relative to the repository root")
     args = parser.parse_args()
-    asyncio.run(main(args.prompt))
+    output_path = Path(args.output)
+    if not output_path.is_absolute():
+        output_path = ROOT / output_path
+    asyncio.run(main(args.prompt, output_path))
