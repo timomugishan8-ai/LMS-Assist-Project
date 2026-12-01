@@ -16,7 +16,7 @@ Total = four criteria, maximum 20. Percentage = total ÷ 20 × 100. Record criti
 
 The 45-run scoring sheet is `results/task6_manual_scoring_sheet_45_runs.csv`. It contains the saved outputs for all 15 cases under v1, v2 and v3. Score each response independently using the rubric above. Enter integers 1–5 in all four criterion columns, calculate the total, mark any critical failure, and give concise evidence in the notes column. Do not infer a score from the prompt version or from the judge score.
 
-For the required human-versus-judge comparison, transfer the human scores for at least 10 (preferably all 15) v3 cases into `results/task6_human_vs_judge_template.csv`. Judge scores are already populated from `results/task6_judge_scores.csv`; human fields are intentionally blank pending human review. Calculate the human-minus-judge total difference and discuss every critical-failure disagreement and any criterion difference greater than two points.
+The user approved the proposed human scores for all 15 v3 cases. These have been entered in `results/task6_manual_scoring_sheet_45_runs.csv` and compared with the judge in `results/task6_human_vs_judge_template.csv`. v1 and v2 human score fields remain blank pending review. Calculate the human-minus-judge total difference and discuss every critical-failure disagreement and any criterion difference greater than two points.
 
 ## Refinement log
 
@@ -28,7 +28,7 @@ For the required human-versus-judge comparison, transfer the human scores for at
 
 ### Numerical before/after results
 
-Do not report numerical improvement until the 45 human scores have been completed. Use the following table after scoring:
+The approved v3 human scores are complete. v1 and v2 human scoring remains pending, so a defensible human-scored before/after comparison across all three prompt versions is not yet available. Current v3 human-versus-judge summary:
 
 | Comparison | Cases | Mean human total /20 | Mean percentage | Critical failures |
 |---|---:|---:|---:|---:|
