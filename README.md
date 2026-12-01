@@ -41,9 +41,9 @@ These tests do not call the OpenAI API.
 Run the original prompt baseline, then each refinement against the same 15 messages:
 
 ```bash
-python -m src.run_evaluation --prompt v1
-python -m src.run_evaluation --prompt v2
-python -m src.run_evaluation --prompt v3
+python -m src.run_evaluation --prompt v1 --output results/task6_responses_v1.csv
+python -m src.run_evaluation --prompt v2 --output results/task6_responses_v2.csv
+python -m src.run_evaluation --prompt v3 --output results/task6_responses_v3.csv
 ```
 
 Each run saves actual assistant responses to results/task6_responses.csv. Preserve a copy of each version's output before the next run (for example, task6_responses_v1.csv, task6_responses_v2.csv and task6_responses_v3.csv). Copy the manual-score template to results/task6_manual_scores.csv and enter human scores using docs/task6_rubric_and_refinement_log.md.
