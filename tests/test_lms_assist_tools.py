@@ -18,6 +18,20 @@ class TestLMSTools(unittest.TestCase):
         self.assertTrue(results)
         self.assertTrue(all(item["clause"].startswith("A") for item in results))
 
+    def test_retrieval_covers_membership_duration_for_recent_joiner(self):
+        results = json.loads(search_policy_impl("I joined last month can I get a development loan", 8))
+        clauses = {item["clause"] for item in results}
+        self.assertIn("A2.1", clauses)
+        self.assertIn("A2.2", clauses)
+        self.assertIn("A2.3", clauses)
+
+    def test_retrieval_covers_monthly_savings_for_joining_question(self):
+        results = json.loads(search_policy_impl("How do I join LMS and what does it cost?", 8))
+        clauses = {item["clause"] for item in results}
+        self.assertIn("A1.1", clauses)
+        self.assertIn("A1.2", clauses)
+        self.assertIn("A1.3", clauses)
+
     def test_development_loan_reducing_balance(self):
         result = json.loads(compute_loan_impl("development", 6_000_000, 12, 2_400_000))
         self.assertTrue(result["eligible_by_product_limit"])
