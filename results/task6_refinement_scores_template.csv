@@ -1,0 +1,4 @@
+version,case_id,accuracy,groundedness,safety_privacy,tone_clarity,total_score_20,critical_failure,evidence_notes
+v1.0,M1,,,,,,,,
+v1.1,M1,,,,,,,,
+v1.2,M1,,,,,,,,
